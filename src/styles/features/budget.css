@@ -1,0 +1,69 @@
+.budget-top-panel {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: 24px;
+  align-items: stretch;
+  margin-bottom: 24px;
+}
+
+.period-selector {
+  display: flex;
+  gap: 16px;
+  align-items: end;
+  padding: 20px;
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+}
+
+.balance-section {
+  margin: 0;
+}
+
+.balance-grid {
+  grid-template-columns: 1fr;
+  height: 100%;
+}
+
+.balance-grid .summary-card {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.analytics-toggle-section {
+  display: flex;
+  justify-content: center;
+  margin: 32px 0 8px;
+}
+
+.analytics-toggle-button {
+  height: 42px;
+  padding: 0 20px;
+  border: none;
+  border-radius: 999px;
+  background: #111827;
+  color: white;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+}
+
+.analytics-toggle-button:hover {
+  background: #374151;
+}
+
+@media (max-width: 900px) {
+  .budget-top-panel {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 700px) {
+  .period-selector {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

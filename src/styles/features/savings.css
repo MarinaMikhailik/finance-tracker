@@ -1,0 +1,28 @@
+.savings-section {
+  margin-top: 24px;
+}
+
+.savings-summary-grid {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.savings-months-grid {
+  grid-template-columns: repeat(2, minmax(220px, 1fr));
+  margin-top: 20px;
+}
+
+@media (max-width: 900px) {
+  .savings-summary-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .savings-months-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .savings-summary-grid {
+    grid-template-columns: 1fr;
+  }
+}

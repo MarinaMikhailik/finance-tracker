@@ -1,0 +1,40 @@
+.add-transaction-button,
+.reset-data-button,
+.cancel-edit-button {
+  height: 40px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.add-transaction-button {
+  background: #2563eb;
+  color: white;
+}
+
+.add-transaction-button:hover {
+  background: #1d4ed8;
+}
+
+.cancel-edit-button {
+  background: #e5e7eb;
+  color: #111827;
+}
+
+.cancel-edit-button:hover {
+  background: #d1d5db;
+}
+
+.reset-data-button {
+  display: block;
+  margin: 12px auto 0;
+  background: #111827;
+  color: white;
+}
+
+.reset-data-button:hover {
+  background: #374151;
+}

@@ -1,0 +1,78 @@
+.backup-panel {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  align-items: center;
+  padding: 24px;
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+}
+
+.backup-panel h2 {
+  margin: 0 0 8px;
+  font-size: 20px;
+}
+
+.backup-panel p {
+  margin: 0;
+  color: #6b7280;
+  font-size: 14px;
+}
+
+.backup-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.backup-button {
+  height: 40px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 10px;
+  background: #2563eb;
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.backup-button:hover {
+  background: #1d4ed8;
+}
+
+.backup-button-secondary {
+  background: #111827;
+}
+
+.backup-button-secondary:hover {
+  background: #374151;
+}
+
+.backup-file-input {
+  display: none;
+}
+
+.backup-error {
+  width: 100%;
+  margin-top: 12px;
+  color: #b91c1c;
+  font-size: 13px;
+}
+
+@media (max-width: 700px) {
+  .backup-panel {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .backup-actions {
+    flex-direction: column;
+  }
+
+  .backup-button {
+    width: 100%;
+  }
+}
