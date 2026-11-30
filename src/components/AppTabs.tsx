@@ -29,6 +29,14 @@ export function AppTabs({ activeTab, onChangeTab }: AppTabsProps) {
       </button>
 
       <button
+        className={activeTab === 'goal' ? 'app-tab app-tab-active' : 'app-tab'}
+        type="button"
+        onClick={() => onChangeTab('goal')}
+      >
+        Моя финансовая цель
+      </button>
+
+      <button
         className={
           activeTab === 'settings' ? 'app-tab app-tab-active' : 'app-tab'
         }

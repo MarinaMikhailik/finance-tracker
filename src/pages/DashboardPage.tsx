@@ -10,6 +10,7 @@ import {
   type ExchangeRatesToBYN,
 } from '../data/exchangeRates';
 import type { AppTab } from '../types/appTab';
+import { loadDefaultTab } from '../utils/defaultTab';
 import type { Currency } from '../types/currency';
 import { formatDateTime } from '../utils/date';
 import {
@@ -17,6 +18,7 @@ import {
   saveToLocalStorage,
 } from '../utils/localStorage';
 import { BudgetPage } from './BudgetPage';
+import { FinancialGoalPage } from './FinancialGoalPage';
 import { SavingsPage } from './SavingsPage';
 import { SettingsPage } from './SettingsPage';
 
@@ -27,7 +29,7 @@ import {
 import type { InitialBalance } from '../types/initialBalance';
 
 export function DashboardPage() {
-  const [activeTab, setActiveTab] = useState<AppTab>('budget');
+  const [activeTab, setActiveTab] = useState<AppTab>(loadDefaultTab);
 
   const [budgetDisplayCurrency, setBudgetDisplayCurrency] =
     useState<Currency>('BYN');
@@ -215,7 +217,7 @@ useEffect(() => {
           </div>
         </div>
 
-        {activeTab !== 'settings' && (
+        {activeTab !== 'settings' && activeTab !== 'goal' && (
           <CurrencySwitcher
             value={displayCurrency}
             isLoading={isRatesLoading}
@@ -246,6 +248,13 @@ useEffect(() => {
   exchangeRates={exchangeRates}
   initialSavingsBalance={initialSavingsBalance}
 />
+      )}
+
+      {activeTab === 'goal' && (
+        <FinancialGoalPage
+          initialSavingsBalance={initialSavingsBalance}
+          exchangeRates={exchangeRates}
+        />
       )}
 
       {activeTab === 'settings' && (

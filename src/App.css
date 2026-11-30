@@ -11,7 +11,6 @@ body {
 
 .app {
   min-height: 100vh;
-  padding: 40px;
 }
 
 h1 {
@@ -264,9 +263,6 @@ h1 {
 }
 
 @media (max-width: 600px) {
-  .app {
-    padding: 20px;
-  }
 
   .summary-grid {
     grid-template-columns: 1fr;
@@ -358,7 +354,7 @@ h1 {
 }
 
 .savings-section {
-  margin-top: 40px;
+  margin-top: 0;
 }
 
 .page-header {
@@ -366,7 +362,7 @@ h1 {
   justify-content: space-between;
   gap: 24px;
   align-items: flex-start;
-  margin-bottom: 28px;
+  margin-bottom: 20px;
 }
 
 .page-header h1 {
@@ -418,7 +414,7 @@ h1 {
 .app-tabs {
   display: inline-flex;
   gap: 4px;
-  margin-bottom: 32px;
+  margin-bottom: 0;
   padding: 6px;
   background: #ffffff;
   border: 1px solid #e5e7eb;
@@ -471,7 +467,7 @@ h1 {
 .tabs-wrapper {
   display: flex;
   justify-content: center;
-  margin-bottom: 32px;
+  margin-bottom: 0;
 }
 
 .section-header-centered {
@@ -1170,7 +1166,7 @@ h1 {
   justify-content: space-between;
   gap: 32px;
   align-items: flex-start;
-  margin-bottom: 40px;
+  margin-bottom: 20px;
 }
 
 .page-header-left {
@@ -1201,7 +1197,7 @@ h1 {
 .tabs-wrapper {
   display: flex;
   justify-content: center;
-  margin-bottom: 32px;
+  margin-bottom: 0;
 }
 
 

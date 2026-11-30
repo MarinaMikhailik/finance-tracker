@@ -1,3 +1,4 @@
+import { isAppTab, loadDefaultTab } from './defaultTab';
 import { STORAGE_KEYS } from '../constants/storageKeys';
 import { defaultTransactionCategories } from '../data/categories';
 import {
@@ -52,6 +53,7 @@ export function createBackup(): FinanceTrackerBackup {
 
   return {
     version: 1,
+    defaultTab: loadDefaultTab(),
     exportedAt: new Date().toISOString(),
 
     transactions,
@@ -64,6 +66,9 @@ export function createBackup(): FinanceTrackerBackup {
 
     initialBudgetBalance,
     initialSavingsBalance,
+    plannedGoalExpense: loadFromLocalStorage<number>(STORAGE_KEYS.plannedGoalExpense, 0),
+    plannedGoalExpenseName: loadFromLocalStorage<string>(STORAGE_KEYS.plannedGoalExpenseName, ''),
+    financialGoal: loadFromLocalStorage<number | null>(STORAGE_KEYS.financialGoal, null),
   };
 }
 
@@ -126,6 +131,7 @@ function isValidBackup(value: unknown): value is FinanceTrackerBackup {
 
   return (
     value.version === 1 &&
+    (value.defaultTab === undefined || isAppTab(value.defaultTab)) &&
     typeof value.exportedAt === 'string' &&
 
     Array.isArray(value.transactions) &&
@@ -140,11 +146,19 @@ function isValidBackup(value: unknown): value is FinanceTrackerBackup {
     ) &&
 
     isValidInitialBalance(value.initialBudgetBalance) &&
-    isValidInitialBalance(value.initialSavingsBalance)
+    isValidInitialBalance(value.initialSavingsBalance) &&
+    (value.plannedGoalExpense === undefined || (typeof value.plannedGoalExpense === 'number' && Number.isFinite(value.plannedGoalExpense) && value.plannedGoalExpense >= 0)) &&
+    (value.plannedGoalExpenseName === undefined || typeof value.plannedGoalExpenseName === 'string') &&
+    (value.financialGoal === undefined || value.financialGoal === null ||
+      (typeof value.financialGoal === 'number' && Number.isFinite(value.financialGoal) && value.financialGoal > 0))
   );
 }
 
 export function restoreBackup(backup: FinanceTrackerBackup): void {
+  saveToLocalStorage(STORAGE_KEYS.defaultTab, backup.defaultTab ?? 'budget');
+  saveToLocalStorage(STORAGE_KEYS.plannedGoalExpense, backup.plannedGoalExpense ?? 0);
+  saveToLocalStorage(STORAGE_KEYS.plannedGoalExpenseName, backup.plannedGoalExpenseName ?? '');
+  saveToLocalStorage(STORAGE_KEYS.financialGoal, backup.financialGoal ?? null);
   saveToLocalStorage(STORAGE_KEYS.transactions, backup.transactions);
 
   saveToLocalStorage(
