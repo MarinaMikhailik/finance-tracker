@@ -1,3 +1,6 @@
+import { useState } from 'react';
+import { loadDefaultTab, isAppTab } from '../utils/defaultTab';
+import { saveToLocalStorage } from '../utils/localStorage';
 import { BackupPanel } from '../components/BackupPanel';
 import { STORAGE_KEYS } from '../constants/storageKeys';
 import { ExchangeRatesCard } from '../components/ExchangeRatesCard';
@@ -37,6 +40,8 @@ initialSavingsBalance,
 onChangeInitialBudgetBalance,
 onChangeInitialSavingsBalance,
 }: SettingsPageProps) {
+  const [defaultTab, setDefaultTab] = useState(loadDefaultTab);
+
 function handleClearData() {
   const shouldClear = window.confirm(
     'Очистить все данные приложения? Это действие нельзя отменить.'
@@ -60,6 +65,11 @@ function handleClearData() {
   localStorage.removeItem(STORAGE_KEYS.initialBudgetBalance);
   localStorage.removeItem(STORAGE_KEYS.initialSavingsBalance);
 
+  localStorage.removeItem(STORAGE_KEYS.defaultTab);
+  localStorage.removeItem(STORAGE_KEYS.financialGoal);
+  localStorage.removeItem(STORAGE_KEYS.plannedGoalExpense);
+  localStorage.removeItem(STORAGE_KEYS.plannedGoalExpenseName);
+
   window.location.reload();
 }
 
@@ -75,6 +85,29 @@ function handleClearData() {
             </p>
           </div>
         </div>
+      </section>
+
+      <section className="settings-card">
+        <div>
+          <h3>Стартовая вкладка</h3>
+          <p>Выбранный раздел будет открываться при запуске или обновлении приложения.</p>
+        </div>
+        <select
+          className="default-tab-select"
+          aria-label="Вкладка по умолчанию"
+          value={defaultTab}
+          onChange={(event) => {
+            const value = event.target.value;
+            if (!isAppTab(value)) return;
+            setDefaultTab(value);
+            saveToLocalStorage(STORAGE_KEYS.defaultTab, value);
+          }}
+        >
+          <option value="budget">Текущий бюджет</option>
+          <option value="savings">Сбережения</option>
+          <option value="goal">Моя финансовая цель</option>
+          <option value="settings">Настройки</option>
+        </select>
       </section>
 
       <ExchangeRatesCard

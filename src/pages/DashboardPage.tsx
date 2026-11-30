@@ -10,6 +10,7 @@ import {
   type ExchangeRatesToBYN,
 } from '../data/exchangeRates';
 import type { AppTab } from '../types/appTab';
+import { loadDefaultTab } from '../utils/defaultTab';
 import type { Currency } from '../types/currency';
 import { formatDateTime } from '../utils/date';
 import {
@@ -28,7 +29,7 @@ import {
 import type { InitialBalance } from '../types/initialBalance';
 
 export function DashboardPage() {
-  const [activeTab, setActiveTab] = useState<AppTab>('budget');
+  const [activeTab, setActiveTab] = useState<AppTab>(loadDefaultTab);
 
   const [budgetDisplayCurrency, setBudgetDisplayCurrency] =
     useState<Currency>('BYN');

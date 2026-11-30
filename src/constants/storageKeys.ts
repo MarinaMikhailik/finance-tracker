@@ -1,4 +1,5 @@
 export const STORAGE_KEYS = {
+  defaultTab: 'finance-tracker-default-tab',
   transactions: 'finance-tracker-transactions',
   savingTransactions: 'finance-tracker-saving-transactions',
 

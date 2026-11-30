@@ -1,3 +1,4 @@
+import { isAppTab, loadDefaultTab } from './defaultTab';
 import { STORAGE_KEYS } from '../constants/storageKeys';
 import { defaultTransactionCategories } from '../data/categories';
 import {
@@ -52,6 +53,7 @@ export function createBackup(): FinanceTrackerBackup {
 
   return {
     version: 1,
+    defaultTab: loadDefaultTab(),
     exportedAt: new Date().toISOString(),
 
     transactions,
@@ -129,6 +131,7 @@ function isValidBackup(value: unknown): value is FinanceTrackerBackup {
 
   return (
     value.version === 1 &&
+    (value.defaultTab === undefined || isAppTab(value.defaultTab)) &&
     typeof value.exportedAt === 'string' &&
 
     Array.isArray(value.transactions) &&
@@ -152,6 +155,7 @@ function isValidBackup(value: unknown): value is FinanceTrackerBackup {
 }
 
 export function restoreBackup(backup: FinanceTrackerBackup): void {
+  saveToLocalStorage(STORAGE_KEYS.defaultTab, backup.defaultTab ?? 'budget');
   saveToLocalStorage(STORAGE_KEYS.plannedGoalExpense, backup.plannedGoalExpense ?? 0);
   saveToLocalStorage(STORAGE_KEYS.plannedGoalExpenseName, backup.plannedGoalExpenseName ?? '');
   saveToLocalStorage(STORAGE_KEYS.financialGoal, backup.financialGoal ?? null);
