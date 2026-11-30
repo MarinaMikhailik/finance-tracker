@@ -63,14 +63,18 @@ export function FinancialGoalPage({ initialSavingsBalance, exchangeRates }: Prop
           saveToLocalStorage(STORAGE_KEYS.plannedGoalExpenseName, nameDraft.trim());
           saveToLocalStorage(STORAGE_KEYS.financialGoal, rounded);
         }}>
-          <label htmlFor="goal-target">Цель накоплений, USD</label>
-          <div className="goal-input-row">
-            <input id="goal-target" type="number" min="0.01" step="0.01" required value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Например, 20000" />
+          <div className="goal-form-columns">
+            <div className="goal-form-field">
+              <label htmlFor="goal-target">Цель накоплений, USD</label>
+              <input id="goal-target" type="number" min="0.01" step="0.01" required value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Например, 20000" />
+            </div>
+            <div className="goal-form-field">
+              <label htmlFor="goal-expense-name">Планируемый расход</label>
+              <input id="goal-expense-name" type="text" value={nameDraft} onChange={(e) => setNameDraft(e.target.value)} placeholder="Например, отпуск" />
+              <label htmlFor="goal-expense">Сумма расхода, USD</label>
+              <input id="goal-expense" type="number" min="0" step="0.01" value={expenseDraft} onChange={(e) => setExpenseDraft(e.target.value)} />
+            </div>
           </div>
-          <label htmlFor="goal-expense-name">Планируемый расход</label>
-          <input id="goal-expense-name" type="text" value={nameDraft} onChange={(e) => setNameDraft(e.target.value)} placeholder="Например, отпуск" />
-          <label htmlFor="goal-expense">Сумма расхода, USD</label>
-          <input id="goal-expense" type="number" min="0" step="0.01" value={expenseDraft} onChange={(e) => setExpenseDraft(e.target.value)} />
           <div><button type="submit" className="add-transaction-button">Сохранить цель и расход</button></div>
         </form>
         <p>Текущие сбережения</p>
@@ -80,12 +84,12 @@ export function FinancialGoalPage({ initialSavingsBalance, exchangeRates }: Prop
           <p>Капитал после расхода: <strong>{money(balance - plannedExpense)}</strong></p>
         </>}
         {progress && <>
-          <p>Цель после расхода: {money(target ?? 0)}</p>
-          <p>Всего нужно накопить: {money((target ?? 0) + plannedExpense)}</p>
           <p>{progress.percent.toFixed(1)}% от общей суммы · {money((target ?? 0) + plannedExpense)}</p>
           <progress aria-label="Прогресс финансовой цели" max={100} value={Math.min(100, progress.percent)} />
-          <p>{progress.remaining === 0 ? '🎉 Цель достигнута!' : 'Осталось накопить: ' + money(progress.remaining)}</p>
-          {progress.remaining > 0 && <p>При выбранном темпе: {progress.months === null ? 'при текущем среднем темпе цель не достигнется' : progress.months + ' мес.'}</p>}
+          <div className="goal-result-row">
+            <p>{progress.remaining === 0 ? '🎉 Цель достигнута!' : 'Осталось накопить: ' + money(progress.remaining)}</p>
+            {progress.remaining > 0 && <p>При среднем темпе: {progress.months === null ? 'срок не определён' : progress.months + ' мес.'}</p>}
+          </div>
         </>}
       </div>
       <div className="goal-card">

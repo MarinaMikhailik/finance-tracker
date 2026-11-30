@@ -2,11 +2,19 @@
 .goal-card { background: #fff; color: #1e293b; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; min-width: 0; display: grid; gap: 12px; }
 .goal-card p, .goal-card h3 { margin: 0; }
 .goal-card form { display: grid; gap: 8px; }
-.goal-input-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 .goal-card input[type="number"] { padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; max-width: 100%; box-sizing: border-box; }
 .goal-card > input[type="number"] { width: 200px; }
 .goal-card progress { width: 100%; height: 20px; accent-color: #16a34a; }
 .goal-amount { font-size: clamp(24px, 4vw, 36px); color: #15803d; }
 
 .goal-card input[type="text"] { padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; max-width: 100%; box-sizing: border-box; }
-.goal-card form > input { width: 260px; }
+
+
+.financial-goal > h2 { margin: 0; }
+.goal-form-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.goal-form-field { display: grid; gap: 8px; align-content: start; min-width: 0; }
+.goal-form-field input { width: min(100%, 320px); }
+.goal-result-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 24px; align-items: start; }
+@media (max-width: 600px) {
+  .goal-form-columns, .goal-result-row { grid-template-columns: 1fr; gap: 12px; }
+}
