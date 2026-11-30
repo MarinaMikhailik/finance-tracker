@@ -17,4 +17,5 @@ export type FinanceTrackerBackup = {
 
   initialBudgetBalance: InitialBalance;
   initialSavingsBalance: InitialBalance;
+  financialGoal?: number | null;
 };

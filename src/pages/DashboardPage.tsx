@@ -17,6 +17,7 @@ import {
   saveToLocalStorage,
 } from '../utils/localStorage';
 import { BudgetPage } from './BudgetPage';
+import { FinancialGoalPage } from './FinancialGoalPage';
 import { SavingsPage } from './SavingsPage';
 import { SettingsPage } from './SettingsPage';
 
@@ -215,7 +216,7 @@ useEffect(() => {
           </div>
         </div>
 
-        {activeTab !== 'settings' && (
+        {activeTab !== 'settings' && activeTab !== 'goal' && (
           <CurrencySwitcher
             value={displayCurrency}
             isLoading={isRatesLoading}
@@ -246,6 +247,13 @@ useEffect(() => {
   exchangeRates={exchangeRates}
   initialSavingsBalance={initialSavingsBalance}
 />
+      )}
+
+      {activeTab === 'goal' && (
+        <FinancialGoalPage
+          initialSavingsBalance={initialSavingsBalance}
+          exchangeRates={exchangeRates}
+        />
       )}
 
       {activeTab === 'settings' && (

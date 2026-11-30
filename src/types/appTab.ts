@@ -1,1 +1,1 @@
-export type AppTab = 'budget' | 'savings' | 'settings';
+export type AppTab = 'budget' | 'savings' | 'goal' | 'settings';

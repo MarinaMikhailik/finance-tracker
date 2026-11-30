@@ -1,0 +1,94 @@
+import { useState } from 'react';
+import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { STORAGE_KEYS } from '../constants/storageKeys';
+import type { ExchangeRatesToBYN } from '../data/exchangeRates';
+import { initialSavingTransactions } from '../data/savings';
+import type { InitialBalance } from '../types/initialBalance';
+import type { SavingTransaction } from '../types/saving';
+import { convertCurrency, formatMoney } from '../utils/currency';
+import { loadFromLocalStorage, saveToLocalStorage } from '../utils/localStorage';
+import { formatMonth } from '../utils/month';
+import { getSavingsBalanceWithInitialBalance } from '../features/savings/savingsCalculations';
+import { getGoalProgress, projectSavings } from '../features/goals/goalCalculations';
+
+type Props = {
+  initialSavingsBalance: InitialBalance;
+  exchangeRates: ExchangeRatesToBYN;
+};
+
+const money = (amount: number) => formatMoney(amount, 'USD');
+
+export function FinancialGoalPage({ initialSavingsBalance, exchangeRates }: Props) {
+  const [target, setTarget] = useState(() => loadFromLocalStorage<number | null>(STORAGE_KEYS.financialGoal, null));
+  const [draft, setDraft] = useState(target === null ? '' : String(target));
+  const [monthly, setMonthly] = useState(1000);
+  const [months, setMonths] = useState(12);
+  const transactions = loadFromLocalStorage<SavingTransaction[]>(STORAGE_KEYS.savingTransactions, initialSavingTransactions);
+  const balance = getSavingsBalanceWithInitialBalance(transactions, initialSavingsBalance, 'USD', exchangeRates);
+  const progress = target !== null && target > 0 ? getGoalProgress(balance, target, monthly) : null;
+  const initial = convertCurrency(initialSavingsBalance.amount, initialSavingsBalance.currency, 'USD', exchangeRates);
+  const byMonth = new Map<string, number>();
+  for (const t of transactions) {
+    const month = t.date.slice(0, 7);
+    const amount = convertCurrency(t.amount, t.currency, 'USD', exchangeRates);
+    byMonth.set(month, (byMonth.get(month) ?? 0) + (t.type === 'deposit' ? amount : -amount));
+  }
+  let cumulative = initial;
+  const chartData = [{ month: 'Старт', balance: initial }, ...Array.from(byMonth).sort(([a], [b]) => a.localeCompare(b)).map(([month, net]) => {
+    cumulative += net;
+    return { month: formatMonth(month), balance: Math.round(cumulative * 100) / 100 };
+  })];
+
+  return (
+    <section className="financial-goal">
+      <h2>Моя финансовая цель</h2>
+      <div className="goal-card">
+        <form onSubmit={(event) => {
+          event.preventDefault();
+          const value = Number(draft);
+          if (!Number.isFinite(value) || value <= 0) return;
+          const rounded = Math.round(value * 100) / 100;
+          if (rounded <= 0) return;
+          setTarget(rounded);
+          saveToLocalStorage(STORAGE_KEYS.financialGoal, rounded);
+        }}>
+          <label htmlFor="goal-target">Цель накоплений, USD</label>
+          <div className="goal-input-row">
+            <input id="goal-target" type="number" min="0.01" step="0.01" required value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Например, 20000" />
+            <button type="submit" className="add-transaction-button">Сохранить цель</button>
+          </div>
+        </form>
+        <p>Текущие сбережения</p>
+        <strong className="goal-amount">{money(balance)}</strong>
+        {progress && <>
+          <p>{progress.percent.toFixed(1)}% от цели · {money(target!)}</p>
+          <progress aria-label="Прогресс финансовой цели" max={100} value={Math.min(100, progress.percent)} />
+          <p>{progress.remaining === 0 ? '🎉 Цель достигнута!' : 'Осталось накопить: ' + money(progress.remaining)}</p>
+          {progress.remaining > 0 && <p>При выбранном темпе: {progress.months === null ? 'укажите ежемесячное пополнение' : progress.months + ' мес.'}</p>}
+        </>}
+      </div>
+      <div className="goal-card">
+        <h3>Калькулятор накоплений</h3>
+        <label htmlFor="goal-monthly">Ежемесячное пополнение, USD</label>
+        <input id="goal-monthly" type="number" min="0" step="100" value={monthly} onChange={(e) => setMonthly(Math.max(0, Number(e.target.value) || 0))} />
+        <label htmlFor="goal-months">Период: {months} мес.</label>
+        <input id="goal-months" type="range" min="1" max="60" value={months} onChange={(e) => setMonths(Number(e.target.value))} />
+        <p>Прогноз капитала без процентов и снятий</p>
+        <strong className="goal-amount">{money(projectSavings(balance, monthly, months))}</strong>
+      </div>
+      <div className="goal-card">
+        <h3>Динамика капитала</h3>
+        <p>Стартовый остаток и итог каждого месяца с операциями, в USD по текущим курсам.</p>
+        <ResponsiveContainer width="100%" height={300}>
+          <LineChart data={chartData} margin={{ top: 16, right: 24, bottom: 8, left: 12 }}>
+            <CartesianGrid strokeDasharray="3 3" />
+            <XAxis dataKey="month" />
+            <YAxis width={72} />
+            <Tooltip formatter={(value: unknown) => typeof value === 'number' ? money(value) : ''} />
+            <Line type="monotone" dataKey="balance" name="Капитал" stroke="#16a34a" strokeWidth={3} />
+          </LineChart>
+        </ResponsiveContainer>
+      </div>
+    </section>
+  );
+}

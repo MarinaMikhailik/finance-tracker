@@ -11,5 +11,6 @@ export const STORAGE_KEYS = {
   transactionCategories: 'finance-tracker-transaction-categories',
 
   initialBudgetBalance: 'finance-tracker-initial-budget-balance',
+  financialGoal: 'finance-tracker-financial-goal',
   initialSavingsBalance: 'finance-tracker-initial-savings-balance',
 };

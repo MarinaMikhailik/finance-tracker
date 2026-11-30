@@ -64,6 +64,7 @@ export function createBackup(): FinanceTrackerBackup {
 
     initialBudgetBalance,
     initialSavingsBalance,
+    financialGoal: loadFromLocalStorage<number | null>(STORAGE_KEYS.financialGoal, null),
   };
 }
 
@@ -140,11 +141,14 @@ function isValidBackup(value: unknown): value is FinanceTrackerBackup {
     ) &&
 
     isValidInitialBalance(value.initialBudgetBalance) &&
-    isValidInitialBalance(value.initialSavingsBalance)
+    isValidInitialBalance(value.initialSavingsBalance) &&
+    (value.financialGoal === undefined || value.financialGoal === null ||
+      (typeof value.financialGoal === 'number' && Number.isFinite(value.financialGoal) && value.financialGoal > 0))
   );
 }
 
 export function restoreBackup(backup: FinanceTrackerBackup): void {
+  saveToLocalStorage(STORAGE_KEYS.financialGoal, backup.financialGoal ?? null);
   saveToLocalStorage(STORAGE_KEYS.transactions, backup.transactions);
 
   saveToLocalStorage(
