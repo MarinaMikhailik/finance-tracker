@@ -7,3 +7,6 @@
 .goal-card > input[type="number"] { width: 200px; }
 .goal-card progress { width: 100%; height: 20px; accent-color: #16a34a; }
 .goal-amount { font-size: clamp(24px, 4vw, 36px); color: #15803d; }
+
+.goal-card input[type="text"] { padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; max-width: 100%; box-sizing: border-box; }
+.goal-card form > input { width: 260px; }

@@ -9,7 +9,7 @@ import { convertCurrency, formatMoney } from '../utils/currency';
 import { loadFromLocalStorage, saveToLocalStorage } from '../utils/localStorage';
 import { formatMonth } from '../utils/month';
 import { getSavingsBalanceWithInitialBalance } from '../features/savings/savingsCalculations';
-import { getGoalProgress, projectSavings } from '../features/goals/goalCalculations';
+import { getGoalProgress, getSixMonthAverage, projectSavings } from '../features/goals/goalCalculations';
 
 type Props = {
   initialSavingsBalance: InitialBalance;
@@ -21,11 +21,15 @@ const money = (amount: number) => formatMoney(amount, 'USD');
 export function FinancialGoalPage({ initialSavingsBalance, exchangeRates }: Props) {
   const [target, setTarget] = useState(() => loadFromLocalStorage<number | null>(STORAGE_KEYS.financialGoal, null));
   const [draft, setDraft] = useState(target === null ? '' : String(target));
-  const [monthly, setMonthly] = useState(1000);
+  const [plannedExpense, setPlannedExpense] = useState(() => loadFromLocalStorage<number>(STORAGE_KEYS.plannedGoalExpense, 0));
+  const [expenseDraft, setExpenseDraft] = useState(String(plannedExpense));
+  const [expenseName, setExpenseName] = useState(() => loadFromLocalStorage<string>(STORAGE_KEYS.plannedGoalExpenseName, ''));
+  const [nameDraft, setNameDraft] = useState(expenseName);
   const [months, setMonths] = useState(12);
   const transactions = loadFromLocalStorage<SavingTransaction[]>(STORAGE_KEYS.savingTransactions, initialSavingTransactions);
   const balance = getSavingsBalanceWithInitialBalance(transactions, initialSavingsBalance, 'USD', exchangeRates);
-  const progress = target !== null && target > 0 ? getGoalProgress(balance, target, monthly) : null;
+  const monthly = getSixMonthAverage(transactions, exchangeRates);
+  const progress = target !== null && target > 0 ? getGoalProgress(balance, target, monthly, plannedExpense) : null;
   const initial = convertCurrency(initialSavingsBalance.amount, initialSavingsBalance.currency, 'USD', exchangeRates);
   const byMonth = new Map<string, number>();
   for (const t of transactions) {
@@ -47,34 +51,52 @@ export function FinancialGoalPage({ initialSavingsBalance, exchangeRates }: Prop
           event.preventDefault();
           const value = Number(draft);
           if (!Number.isFinite(value) || value <= 0) return;
+          const expense = Number(expenseDraft);
+          if (!Number.isFinite(expense) || expense < 0) return;
+          const roundedExpense = Math.round(expense * 100) / 100;
           const rounded = Math.round(value * 100) / 100;
           if (rounded <= 0) return;
           setTarget(rounded);
+          setPlannedExpense(roundedExpense);
+          setExpenseName(nameDraft.trim());
+          saveToLocalStorage(STORAGE_KEYS.plannedGoalExpense, roundedExpense);
+          saveToLocalStorage(STORAGE_KEYS.plannedGoalExpenseName, nameDraft.trim());
           saveToLocalStorage(STORAGE_KEYS.financialGoal, rounded);
         }}>
           <label htmlFor="goal-target">Цель накоплений, USD</label>
           <div className="goal-input-row">
             <input id="goal-target" type="number" min="0.01" step="0.01" required value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Например, 20000" />
-            <button type="submit" className="add-transaction-button">Сохранить цель</button>
           </div>
+          <label htmlFor="goal-expense-name">Планируемый расход</label>
+          <input id="goal-expense-name" type="text" value={nameDraft} onChange={(e) => setNameDraft(e.target.value)} placeholder="Например, отпуск" />
+          <label htmlFor="goal-expense">Сумма расхода, USD</label>
+          <input id="goal-expense" type="number" min="0" step="0.01" value={expenseDraft} onChange={(e) => setExpenseDraft(e.target.value)} />
+          <div><button type="submit" className="add-transaction-button">Сохранить цель и расход</button></div>
         </form>
         <p>Текущие сбережения</p>
         <strong className="goal-amount">{money(balance)}</strong>
+        {plannedExpense > 0 && <>
+          <p>{expenseName || 'Планируемый расход'}: {money(plannedExpense)}</p>
+          <p>Капитал после расхода: <strong>{money(balance - plannedExpense)}</strong></p>
+        </>}
         {progress && <>
-          <p>{progress.percent.toFixed(1)}% от цели · {money(target!)}</p>
+          <p>Цель после расхода: {money(target ?? 0)}</p>
+          <p>Всего нужно накопить: {money((target ?? 0) + plannedExpense)}</p>
+          <p>{progress.percent.toFixed(1)}% от общей суммы · {money((target ?? 0) + plannedExpense)}</p>
           <progress aria-label="Прогресс финансовой цели" max={100} value={Math.min(100, progress.percent)} />
           <p>{progress.remaining === 0 ? '🎉 Цель достигнута!' : 'Осталось накопить: ' + money(progress.remaining)}</p>
-          {progress.remaining > 0 && <p>При выбранном темпе: {progress.months === null ? 'укажите ежемесячное пополнение' : progress.months + ' мес.'}</p>}
+          {progress.remaining > 0 && <p>При выбранном темпе: {progress.months === null ? 'при текущем среднем темпе цель не достигнется' : progress.months + ' мес.'}</p>}
         </>}
       </div>
       <div className="goal-card">
         <h3>Калькулятор накоплений</h3>
-        <label htmlFor="goal-monthly">Ежемесячное пополнение, USD</label>
-        <input id="goal-monthly" type="number" min="0" step="100" value={monthly} onChange={(e) => setMonthly(Math.max(0, Number(e.target.value) || 0))} />
+        <p>Средний чистый прирост за последние 6 завершённых календарных месяцев</p>
+        <strong className="goal-amount">{money(monthly)} / мес.</strong>
+        <p>Пополнения минус снятия, включая месяцы без операций.</p>
         <label htmlFor="goal-months">Период: {months} мес.</label>
         <input id="goal-months" type="range" min="1" max="60" value={months} onChange={(e) => setMonths(Number(e.target.value))} />
-        <p>Прогноз капитала без процентов и снятий</p>
-        <strong className="goal-amount">{money(projectSavings(balance, monthly, months))}</strong>
+        <p>Прогноз капитала после планируемого расхода, без процентов</p>
+        <strong className="goal-amount">{money(projectSavings(balance, monthly, months, plannedExpense))}</strong>
       </div>
       <div className="goal-card">
         <h3>Динамика капитала</h3>
