@@ -1,4 +1,4 @@
-.financial-goal { margin-top: 24px; display: grid; gap: 16px; }
+.financial-goal { margin-top: 0; display: grid; gap: 16px; }
 .goal-card { background: #fff; color: #1e293b; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; min-width: 0; display: grid; gap: 12px; }
 .goal-card p, .goal-card h3 { margin: 0; }
 .goal-card form { display: grid; gap: 8px; }
